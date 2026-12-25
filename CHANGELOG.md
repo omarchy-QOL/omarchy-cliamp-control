@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 - 2026-12-26
+
+- Fix **Launch keybinding** in the settings panel. It opens your Hyprland
+  bindings at the CLIamp line again, also when your shortcut passes flags such
+  as `cliamp --auto-play`. Before, it opened empty files or the wrong line.
+- Open the bindings in any other default editor as well, including Plain, the
+  default of new Omarchy 4.6 installs.
+
 ## 0.3.0 - 2026-11-21
 
 - Add **Keep open**. CLIamp then stays on screen as a pinned floating window
