@@ -200,7 +200,7 @@ ShellRoot {
 
       const keyCatcher = row.parent.parent
       widget.selectedIndex = widget.dimIndex
-      keyCatcher.activateRequested()
+      keyCatcher.activateRequested(Qt.NoModifier)
       verify(!widget.dimBackground)
       keyCatcher.textKey("d", Qt.NoModifier)
       verify(widget.dimBackground)
