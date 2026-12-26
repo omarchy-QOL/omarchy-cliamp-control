@@ -18,6 +18,13 @@ noop = setmetatable({}, {
   __call = function() return noop end,
 })
 
+-- Queries find nothing here: no monitor, window or workspace is open yet. A
+-- stub in their place would count as found and then fail in calculations.
+local function query(name)
+  if name:match("s$") then return function() return {} end end
+  return function() return nil end
+end
+
 local dispatcher
 dispatcher = setmetatable({}, {
   __index = function() return dispatcher end,
@@ -61,11 +68,12 @@ hl = setmetatable({
   }),
   bind = remember,
   unbind = function(keys) bindings[keys] = nil end,
-  get_active_window = function() return nil end,
-  get_active_monitor = function() return nil end,
-  get_config = function() return nil end,
-  get_monitors = function() return {} end,
-}, { __index = function() return noop end })
+}, {
+  __index = function(_, key)
+    if type(key) == "string" and key:match("^get_") then return query(key) end
+    return noop
+  end,
+})
 
 local function load_config(path)
   local ok, error = pcall(dofile, path)
