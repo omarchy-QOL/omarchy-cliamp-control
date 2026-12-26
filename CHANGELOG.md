@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 - 2026-12-26
+
+- Fix your music shortcut on Omarchy 4.5 and later. With Omarchy's own
+  Hyprland defaults the plugin could not read your bindings, so the shortcut
+  opened CLIamp as a regular window instead of the drop-down.
+- **Launch keybinding** opens your bindings in the editor you chose in Omarchy,
+  whichever that is. It no longer jumps to the line; the notification names it.
+- Make room for long shortcuts such as Super+Shift+Alt+M in the settings.
+
 ## 0.3.1 - 2026-12-26
 
 - Fix **Launch keybinding** in the settings panel. It opens your Hyprland
