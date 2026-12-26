@@ -303,6 +303,11 @@ function M.toggle(monitor_name, origin_workspace)
   M.apply(monitor)
   local open = monitor.active_special_workspace
   if not open or open.name ~= workspace then
+    local window = managed_window()
+    -- A player the user moved to a regular workspace would leave this one empty.
+    if window and window.workspace and window.workspace.name ~= workspace then
+      hide_pinned(window)
+    end
     state.dim_shown = not state.dim_background
     set_undim(state.dim_shown)
   end

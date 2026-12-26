@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Bring the player back into the drop-down after you moved it to a regular
+  workspace. The icon and the shortcut opened an empty area before.
+
 ## 0.3.2 - 2026-12-26
 
 - Fix your music shortcut on Omarchy 4.5 and later. With Omarchy's own

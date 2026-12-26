@@ -233,6 +233,15 @@ client.configure("test", 21, "Top", "Center", 850, 425, 1, 0)
 assert(not player.pinned and player.workspace == special,
   "leaving keep-open mode must hide the pinned window")
 
+for _, elsewhere in ipairs({"2", "7"}) do
+  player.workspace = {name = elsewhere}
+  client.toggle()
+  assert(player.workspace == special and special.visible,
+    "a player moved to a regular workspace must come back into the drop-down")
+  client.toggle()
+  assert(not special.visible and player.workspace == special)
+end
+
 client.configure("test", 22, "Top", "Center", 850, 425, 1, 1)
 windows, active = {ordinary}, nil
 local launched = #launches
