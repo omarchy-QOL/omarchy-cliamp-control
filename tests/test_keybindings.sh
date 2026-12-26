@@ -7,17 +7,34 @@ TEMP_ROOT="$(mktemp -d)"
 readonly TEST_DIR TEMP_ROOT
 trap 'rm -rf -- "$TEMP_ROOT"' EXIT
 
-export HOME="$TEMP_ROOT/home"
-export XDG_CONFIG_HOME="$HOME/.config"
-export XDG_STATE_HOME="$HOME/.local/state"
-export CAPTURE_FILE="$TEMP_ROOT/editor-args"
-
+export XDG_CONFIG_HOME="$TEMP_ROOT/.config"
+export CAPTURE_DIR="$TEMP_ROOT/capture"
 readonly BINDINGS_FILE="$XDG_CONFIG_HOME/hypr/bindings.lua"
 readonly MOCK_BIN="$TEMP_ROOT/bin"
-readonly EDITOR_STATE="$XDG_STATE_HOME/omarchy/defaults/editor"
 
-mkdir -p "$(dirname "$BINDINGS_FILE")" "$(dirname "$EDITOR_STATE")" \
-  "$MOCK_BIN"
+mkdir -p "$(dirname "$BINDINGS_FILE")" "$CAPTURE_DIR" "$MOCK_BIN"
+for command in omarchy-launch-editor omarchy-notification-send; do
+  printf '%s\n' '#!/bin/bash' \
+    "printf '%s\\n' \"\$@\" >\"\$CAPTURE_DIR/$command\"" >"$MOCK_BIN/$command"
+  chmod 0755 "$MOCK_BIN/$command"
+done
+
+# Any extra argument breaks an editor: Omarchy's launcher takes files only.
+expect() {
+  local label="$1" message="$2"
+  PATH="$MOCK_BIN:$PATH" "$TEST_DIR/../open-keybindings.sh"
+  [[ $(<"$CAPTURE_DIR/omarchy-launch-editor") == "$BINDINGS_FILE" ]] || {
+    printf 'not ok - %s: the editor must get the file alone\n' "$label" >&2
+    exit 1
+  }
+  [[ $(tail -n 1 "$CAPTURE_DIR/omarchy-notification-send") == "$message" ]] || {
+    printf 'not ok - %s: %s\n' "$label" \
+      "$(<"$CAPTURE_DIR/omarchy-notification-send")" >&2
+    exit 1
+  }
+  printf 'ok - %s\n' "$label"
+}
+
 printf '%s\n' \
   '-- Personal application bindings' \
   'o.bind("SUPER + A", "Browser", { omarchy = "browser" })' \
@@ -26,81 +43,16 @@ printf '%s\n' \
   '  "My renamed player",' \
   '  { tui = "cliamp", focus = true }' \
   ')' >"$BINDINGS_FILE"
-printf 'nvim\n' >"$EDITOR_STATE"
-
-mock() {
-  printf '%s\n' '#!/bin/bash' "$2" >"$MOCK_BIN/$1"
-  chmod 0755 "$MOCK_BIN/$1"
-}
-
-# The first captured line names the launcher.
-for launcher in omarchy-launch-editor omarchy-launch-tui setsid; do
-  mock "$launcher" \
-    "printf '%s\\n' $launcher \"\$@\" >\"\$CAPTURE_FILE\""
-done
-for command in omarchy-notification-send nvim nano micro hx code; do
-  mock "$command" 'exit 0'
-done
-
-expect() {
-  local expected
-  PATH="$MOCK_BIN:$PATH" "$TEST_DIR/../open-keybindings.sh"
-  expected="$(printf '%s\n' "$@")"
-  [[ $(<"$CAPTURE_FILE") == "$expected" ]] || {
-    printf 'not ok - expected:\n%s\ngot:\n%s\n' \
-      "$expected" "$(<"$CAPTURE_FILE")" >&2
-    exit 1
-  }
-}
-
-# Runs what the terminal would run and checks what the editor receives.
-expect_terminal() {
-  local launched
-  PATH="$MOCK_BIN:$PATH" "$TEST_DIR/../open-keybindings.sh"
-  mapfile -t launched <"$CAPTURE_FILE"
-  [[ ${launched[0]} == omarchy-launch-tui ]]
-  [[ ${launched[1]} == "--app-id=org.omarchy.$1" ]]
-  if printf '%s\n' "${launched[@]}" | grep -q '^+'; then
-    printf 'not ok - Ghostty drops arguments that start with +\n' >&2
-    exit 1
-  fi
-  mock "$1" "printf '%s\\n' $1 \"\$@\" >\"\$CAPTURE_FILE\""
-  PATH="$MOCK_BIN:$PATH" "${launched[@]:2}"
-  [[ $(<"$CAPTURE_FILE") == "$(printf '%s\n' "$1" +2 "$BINDINGS_FILE")" ]]
-}
-
-expect omarchy-launch-tui nvim -c 3 -c "normal! zz" "$BINDINGS_FILE"
-
-printf '%s\n' \
-  '-- Personal application bindings' \
-  'o.bind("F10", "Another name", { tui = "cliamp", focus = true })' \
-  >"$BINDINGS_FILE"
-
-expect omarchy-launch-tui nvim -c 2 -c "normal! zz" "$BINDINGS_FILE"
+expect "names the line of a multi-line binding" "$BINDINGS_FILE, line 3"
 
 printf '%s\n' \
   '-- cliamp opens below' \
   'o.bind("F12", "Drop-down", { tui = "cliamp --auto-play", focus = true })' \
-  'o.bind("F9", "Other", { tui = "cliamp-extra" })' \
-  >"$BINDINGS_FILE"
+  'o.bind("F9", "Other", { tui = "cliamp-extra" })' >"$BINDINGS_FILE"
+expect "finds a binding that passes flags" "$BINDINGS_FILE, line 2"
 
-expect omarchy-launch-tui nvim -c 2 -c "normal! zz" "$BINDINGS_FILE"
+printf '%s\n' '-- no bindings of my own' >"$BINDINGS_FILE"
+expect "names no line without an own binding" "$BINDINGS_FILE"
 
-printf 'ok - renamed table-form keybinding editor target\n'
-
-printf 'nano\n' >"$EDITOR_STATE"
-expect_terminal nano
-printf 'micro\n' >"$EDITOR_STATE"
-expect_terminal micro
-printf 'hx\n' >"$EDITOR_STATE"
-expect omarchy-launch-editor "$BINDINGS_FILE:2:1"
-printf 'code\n' >"$EDITOR_STATE"
-expect setsid uwsm-app -- code --goto "$BINDINGS_FILE:2:1"
-
-# Omarchy 4.6 defaults to Plain, with no saved choice on a new install.
-printf 'plain\n' >"$EDITOR_STATE"
-expect omarchy-launch-editor "$BINDINGS_FILE"
-rm -f -- "$EDITOR_STATE"
-expect omarchy-launch-editor "$BINDINGS_FILE"
-
-printf 'ok - keybinding line reaches each editor\n'
+rm -f -- "$BINDINGS_FILE"
+expect "opens a missing file" "$BINDINGS_FILE"
