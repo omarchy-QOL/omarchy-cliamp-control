@@ -36,6 +36,10 @@ o.bind("SUPER + K", "Stop", "pkill cliamp")
 o.bind("SUPER + O", "Other", "omarchy-launch-tui cliamp-other")
 o.bind("SUPER + E", "Example", "echo omarchy-launch-tui cliamp")
 for _ in ipairs(hl.get_layers()) do end
+-- Omarchy's qconsole.lua asks for a workspace that does not exist yet.
+local ws = hl.get_workspace("special:qconsole")
+local mon = ws and ws.visible and ws.monitor
+if mon and mon.scale and mon.scale > 0 then error("unexpected monitor") end
 LUA
 
 cat >"$TEMP_ROOT/bin/hyprctl" <<'MOCK'
