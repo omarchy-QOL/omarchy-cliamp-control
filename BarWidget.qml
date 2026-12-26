@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "logic/Settings.js" as Settings
 import "logic/Paths.js" as Paths
@@ -36,9 +37,9 @@ Panel {
   readonly property int windowWidth: config.windowWidth
   readonly property int windowHeight: config.windowHeight
   readonly property color foreground: bar
-    ? bar.barForeground : Color.foreground
+    ? bar.barForeground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.5)
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property string keybindingsScript: Paths.localPath(
     Qt.resolvedUrl("open-keybindings.sh"))
@@ -193,7 +194,7 @@ Panel {
     open: root.opened
     focusTarget: keyCatcher
     padding: Style.spacing.lg
-    contentWidth: popup.fittedContentWidth(Style.space(280))
+    contentWidth: popup.fittedContentWidth(Style.space(300))
     contentHeight: popup.fittedContentHeight(content.implicitHeight)
 
     PanelKeyCatcher {
@@ -438,18 +439,19 @@ Panel {
       }
 
       CursorSurface {
-        Layout.preferredWidth: Style.space(64)
+        Layout.preferredWidth: Math.max(Style.space(64),
+          valueText.implicitWidth + Style.space(12))
         Layout.preferredHeight: Style.space(24)
         hasCursor: row.hasCursor
         foreground: root.foreground
 
         Text {
+          id: valueText
           anchors.centerIn: parent
           text: row.value
           color: root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.bodySmall
-          elide: Text.ElideRight
         }
       }
     }
