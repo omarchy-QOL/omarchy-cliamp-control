@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "lib/service" as Shared
 import "logic/Settings.js" as Settings
 import "logic/Paths.js" as Paths
 
@@ -18,8 +19,9 @@ Panel {
   property int selectedIndex: 0
   property var pressContext: null
 
-  readonly property var geometryService: bar && bar.shell
-    ? bar.shell.serviceFor(moduleName) : null
+  // A replacement bar may not hand out services, serviceFor is null there.
+  readonly property var geometryService: bar
+    ? bar.shell?.serviceFor(moduleName) || Shared.SharedService.instance : null
   readonly property var config: geometryService
     ? geometryService.settings : Settings.normalize(root.settings)
   readonly property string edge: config.edge

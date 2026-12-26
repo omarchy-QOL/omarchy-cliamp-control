@@ -6,6 +6,7 @@ import "logic/Settings.js" as Settings
 import "logic/Paths.js" as Paths
 import "logic/Commands.js" as Commands
 import "logic/Teardown.js" as Teardown
+import "lib/service" as Shared
 
 Item {
   id: root
@@ -164,6 +165,8 @@ Item {
     persistSettings()
     dispatch("stop", [epoch])
     tearingDown = true
+    if (Shared.SharedService.instance === root)
+      Shared.SharedService.instance = null
     if (bindingProcess.running) bindingProcess.running = false
     Quickshell.execDetached(["bash", "-c", teardownCommand, "cliamp-teardown",
       pluginDir, pluginId, managedClass, "100", "0.05", "10", "0.1"])
@@ -198,5 +201,6 @@ Item {
     }
   }
 
+  Component.onCompleted: Shared.SharedService.instance = root
   Component.onDestruction: root.teardown()
 }

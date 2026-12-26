@@ -4,6 +4,8 @@
 
 - Bring the player back into the drop-down after you moved it to a regular
   workspace. The icon and the shortcut opened an empty area before.
+- Work on a cloned or replaced bar too. The icon did nothing there, because
+  Omarchy gives plugins on such a bar no access to their own service.
 
 ## 0.3.2 - 2026-12-26
 

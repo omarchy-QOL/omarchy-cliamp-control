@@ -28,7 +28,8 @@ ShellRoot {
         testCase.saved.push(entry)
         return true
       }
-      function serviceFor(id) { return testCase.service }
+      property bool trusted: true
+      function serviceFor(id) { return trusted ? testCase.service : null }
     }
 
     Component {
@@ -68,6 +69,7 @@ ShellRoot {
       saved = []
       compositor.commands = []
       host.rejectUpdates = false
+      host.trusted = true
       host.widget = null
       host.barConfig = {layout: {right: [{
         id: host.pluginId, edge: "Top", placement: "End", dimBackground: true,
@@ -164,6 +166,16 @@ ShellRoot {
       compare(service.settings.windowWidth, 700)
       compare(host.barConfig.layout.right[0].windowWidth, 850)
       compare(saved[0].windowWidth, 700)
+      widget.destroy()
+      bar.destroy()
+    }
+
+    function test_widgetFindsServiceOnReplacementBar() {
+      host.trusted = false
+      const bar = barFixture.createObject(testCase)
+      const widget = create(Quickshell.env("CLIAMP_SOURCE") + "/BarWidget.qml",
+        {bar: bar, settings: {}})
+      verify(widget.geometryService === service)
       widget.destroy()
       bar.destroy()
     }

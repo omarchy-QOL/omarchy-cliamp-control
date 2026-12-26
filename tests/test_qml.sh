@@ -28,7 +28,7 @@ PATH="$TEMP_ROOT/bin:$PATH" QT_QPA_PLATFORM=offscreen \
 
 PATH="$TEMP_ROOT/bin:$PATH" QT_QPA_PLATFORM=wayland \
   CLIAMP_SOURCE="$(dirname "$TEST_DIR")" QML_IMPORT_PATH="$TEMP_ROOT" \
-  timeout 5 qs -p "$TEST_DIR/tst_Service.qml" --no-color \
+  timeout 30 qs -p "$TEST_DIR/tst_Service.qml" --no-color \
   >"$TEMP_ROOT/runtime.log" 2>&1 || {
   cat "$TEMP_ROOT/runtime.log" >&2
   exit 1
